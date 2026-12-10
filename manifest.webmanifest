@@ -1,0 +1,32 @@
+{
+ "name": "Bror Sundaune Meglerstatistikk",
+ "short_name": "Meglerstatistikk",
+ "lang": "nb",
+ "description": "Boligstatistikk, verktøy, pensum og dokumentmaler for eiendomsmeglerstudenten.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#0b1a36",
+ "theme_color": "#0f2448",
+ "icons": [
+  {
+   "src": "ikoner/ikon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "ikoner/ikon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "ikoner/ikon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
