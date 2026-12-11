@@ -543,7 +543,7 @@ nav.top a{flex:none;color:#e8ecf5;text-decoration:none;padding:10px 12px;border-
 </style>
 <section class="band" id="dok"><div class="wrap">
 <div class="dtop"><div><h2 style="margin:0">Mine dokumenter</h2><p class="mut" style="margin:4px 0 0">Én tenkt bolig, alle papirene. Det du skriver ett sted, går videre til neste dokument. <span class="syncTxt"></span></p></div>
-<div class="dtools"><button type="button" id="dEx">Fyll inn eksempelbolig</button><button type="button" id="dBk">Last ned sikkerhetskopi</button><label class="btn">Hent sikkerhetskopi<input type="file" id="dImp" accept="application/json,.json" hidden></label><button type="button" id="dClr">Tøm alt</button></div></div>
+<div class="dtools"><button type="button" class="gbtn" id="dAll">Hele salgsmappen som PDF</button><button type="button" id="dEx">Fyll inn eksempelbolig</button><button type="button" id="dBk">Last ned sikkerhetskopi</button><label class="btn">Hent sikkerhetskopi<input type="file" id="dImp" accept="application/json,.json" hidden></label><button type="button" id="dClr">Tøm alt</button></div></div>
 <div class="dtabs" id="dTabs" role="tablist" aria-label="Dokumenter"></div>
 <div class="dgrid">
 <form class="dform" id="dForm" autocomplete="off"></form>
@@ -1391,6 +1391,25 @@ $('dBtns').addEventListener('click',async e=>{const g=e.target.closest('button[d
   await dl.save({filename:name,data:pdf.output('blob')});msg('Lagret: '+name)}
  catch(er){const c=er&&er.code;msg(c==='declined'?'Lagringen ble avbrutt.':c==='rate_limited'?'Vent litt og prøv igjen.':c==='host_unavailable'?'Denne appen kan ikke lagre filer. Åpne siden i en nettleser eller på PC.':er&&er.message==='lib'?'Fikk ikke lastet PDF-verktøyet. Sjekk at mappen «program» ligger ved siden av programfilen.':'Noe gikk galt med PDF-en. Prøv igjen.')}
  finally{busy=false;b.textContent=old;$('dRender').innerHTML=''}});
+
+/* ---- hele salgsmappen som én PDF ---- */
+const ORDER=['profil','oppdrag','prospekt','bud','kontrakt','overt'];
+const used=k=>fields(k).some(f=>{const [g,kk]=f[0].split('.');const v=String(S[g][kk]??'').trim();return v!==''&&v!==String(EMPTY[g][kk]??'')});
+$('dAll').onclick=async()=>{if(busy)return;const inc=ORDER.filter(used);
+ if(!inc.length){msg('Fyll ut minst ett dokument først – eller trykk «Fyll inn eksempelbolig».');return}
+ const b=$('dAll'),old=b.textContent;busy=true;b.textContent='Lager salgsmappen …';msg('');
+ try{const dl=await (window.claude?.use?.('downloads')??window.LDL);
+  await loadLibs();await document.fonts.ready;
+  const pages=inc.flatMap(k=>DOC[k]().pages);const R=$('dRender');R.innerHTML=pages.join('');
+  const els=[...R.children];const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'mm',format:'a4'});
+  for(let i=0;i<els.length;i++){b.textContent=`Lager side ${i+1} av ${els.length} …`;
+   const cv=await window.html2canvas(els[i],{scale:2,backgroundColor:'#ffffff',logging:false});
+   if(i)pdf.addPage('a4','portrait');pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297)}
+  R.innerHTML='';const name=fname('Salgsmappe');
+  await dl.save({filename:name,data:pdf.output('blob')});
+  msg(`Lagret: ${name} – ${els.length} sider (${inc.map(k=>k==='profil'?'Meglerprofil':NAMES[k]).join(', ')}).`)}
+ catch(er){const c=er&&er.code;msg(c==='declined'?'Lagringen ble avbrutt.':er&&er.message==='lib'?'Fikk ikke lastet PDF-verktøyet. Sjekk nettet og prøv igjen.':'Noe gikk galt med PDF-en. Prøv igjen.')}
+ finally{busy=false;b.textContent=old;$('dRender').innerHTML=''}};
 
 /* ---- verktøylinje ---- */
 $('dEx').onclick=()=>{const t=today();S=merge({profil:{...S.profil,navn:S.profil.navn||(BR().hei?BR().l1:''),studie:S.profil.studie||'',om:S.profil.om},
