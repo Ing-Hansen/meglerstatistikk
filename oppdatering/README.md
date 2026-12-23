@@ -8,7 +8,7 @@ GitHub-jobben `.github/workflows/oppdater-tall.yml` kjører hver dag ca. kl. 11.
 | Norges Bank | Styringsrenten | Automatisk |
 | Eiendom Norge | Snittpris, månedsendring, hittil i år, lagt ut | Automatisk |
 
-Næringsindeksen og kommunehistorikken (2002–2024) hentes ikke automatisk.
+Næringsindeksen (SSB 11574) og kommunehistorikken (SSB 06035) er avsluttede serier som stopper i 2024. Satser og regler i tekster, kalkulatorer og quiz må kontrolleres for hånd ved årsskiftet.
 
 Feiler en kilde, eller ser tallene urimelige ut, beholdes de gamle og jobben blir rød i Actions.
 
