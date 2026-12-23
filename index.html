@@ -935,7 +935,7 @@ say('sayNaer','Lager og verksted har slått kontoret. Vi trenger tydeligvis mer 
 /* markedspuls */
 const M=D.marked||{};const E=M.en||{};
 const P=[[M.styringsrente!=null?String(M.styringsrente).replace('.',',')+' %':'–','Styringsrenten',M.styringsrenteTekst||'','https://www.norges-bank.no/tema/pengepolitikk/Rentemoter/','Norges Bank'],
- [E.snittpris?f(E.snittpris)+' kr':'–','Snittpris bolig, '+(E.maned||''),'Gjennomsnittspris ved utgangen av måneden.','https://eiendomnorge.no/','Eiendom Norge (oppdateres ikke automatisk)'],
+ [E.snittpris?f(E.snittpris)+' kr':'–','Snittpris bolig, '+(E.maned||''),'Gjennomsnittspris ved utgangen av måneden.','https://eiendomnorge.no/',E.auto?'Eiendom Norge':'Eiendom Norge (oppdateres ikke automatisk)'],
  [E.endringMnd!=null?pc(E.endringMnd):'–','Endring siste måned',E.sesongjustert!=null?'Sesongjustert: '+pc(E.sesongjustert)+'.':'','https://eiendomnorge.no/','Eiendom Norge'],
  [E.hittilIAr!=null?pc(E.hittilIAr):'–','Hittil i år',E.lagtUt?f(E.lagtUt)+' boliger lagt ut for salg i måneden.':'','https://eiendomnorge.no/','Eiendom Norge']];
 $('pulsG').innerHTML=P.map(p=>`<div class="pc"><b>${esc(p[0])}</b><span style="font-weight:700">${esc(p[1])}</span><p class="small mut" style="margin:4px 0">${esc(p[2])}</p><a href="${esc(p[3])}">${esc(p[4])}</a></div>`).join('');

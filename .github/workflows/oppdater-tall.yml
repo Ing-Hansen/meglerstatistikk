@@ -1,0 +1,43 @@
+name: Oppdater tall
+on:
+  schedule:
+    - cron: '37 10 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [data.json, 'oppdatering/*.mjs', .github/workflows/oppdater-tall.yml]
+permissions:
+  contents: write
+  pages: write
+concurrency: oppdater-tall
+jobs:
+  oppdater:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Hent tall
+        id: hent
+        continue-on-error: true
+        run: node oppdatering/hent.mjs
+        env:
+          EIENDOM_NORGE: ${{ vars.EIENDOM_NORGE }}
+      - name: Lagre og publiser
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add program/data.js data.json oppdatering
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Oppdater tall automatisk'
+          git push
+          # Push fra en jobb starter ikke Pages av seg selv
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Si fra hvis en kilde feilet
+        if: steps.hent.outcome == 'failure'
+        run: exit 1

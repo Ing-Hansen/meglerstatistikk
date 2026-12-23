@@ -1,6 +1,6 @@
 /* Oppdatering av tall – faste regler, ingen kunstig intelligens.
    Henter direkte fra SSBs åpne API (data.ssb.no) og Norges Banks åpne API (data.norges-bank.no).
-   Tallene som fulgte med programmet ligger i data.js. Nye tall lagres i nettleseren på denne PC-en.
+   Tallene som fulgte med programmet ligger i data.js, som en daglig GitHub-jobb holder oppdatert (se oppdatering/). Nye tall lagres i nettleseren på denne PC-en.
    Hvis noe ser feil ut eller ikke kan hentes, beholdes tallene som allerede vises. */
 (function(){
 const SSB='https://data.ssb.no/api/pxwebapi/v2/tables/';
@@ -28,6 +28,7 @@ function valid(D){try{
 /* ---- start: tallene som fulgte med, eller nyere tall lagret på denne PC-en ---- */
 window.MK_START=function(){const B=window.MK_DATA;const c=ls.get(CK);
  if(c&&c.D&&valid(c.D)&&String(c.D.hentet)>=String(B.hentet)){
+  if(B.marked&&B.marked.en)c.D.marked.en=clone(B.marked.en);   /* Eiendom Norge kommer bare med programmet */
   for(const k in B)if(!(k in c.D))c.D[k]=clone(B[k]);   /* nøkler som bare finnes i programmet */
   return c.D}
  return clone(B)};
@@ -105,12 +106,16 @@ async function rente(D){const start=iso(new Date(Date.now()-500*864e5));
  M.styringsrente=last;M.renteFra=fra;return true}
 
 const STEG=[['kvm-priser per kvartal',kvartal],['prisindeksen',indeks],['kommunetall',kommuner],['husleie',husleie],['styringsrenten',rente]];
+/* Kjører alle stegene på D. Brukes både her og av den daglige jobben (oppdatering/hent.mjs). */
+async function hentAlt(D){const nytt=[],feil=[];
+ for(const [n,f] of STEG){const kopi=clone(D);try{if(await f(D))nytt.push(n)}catch(e){feil.push(n);for(const k in D)delete D[k];Object.assign(D,kopi);console.warn('Oppdatering',n,e)}}
+ return{nytt,feil}}
+window.MK_HENT=hentAlt;window.MK_VALID=valid;
 let busy=false;
 async function sjekk(force){if(busy)return;const last=ls.get(TK);if(!force&&last&&Date.now()-last.t<HOURS*3600e3){stamp();return}
  if(!navigator.onLine){ls.set(TK,{t:last?last.t:0,ok:false,off:true});stamp();return}
  busy=true;stamp('Ser etter nye tall …');
- const D=clone(window.MK_CUR),nytt=[],feil=[];
- for(const [n,f] of STEG){const kopi=clone(D);try{if(await f(D))nytt.push(n)}catch(e){feil.push(n);for(const k in D)delete D[k];Object.assign(D,kopi);console.warn('Oppdatering',n,e)}}
+ const D=clone(window.MK_CUR),{nytt,feil}=await hentAlt(D);
  busy=false;
  if(nytt.length&&valid(D)){D.hentet=iso(new Date());ls.set(CK,{D});ls.set(TK,{t:Date.now(),ok:true,nytt,feil});location.reload();return}
  ls.set(TK,{t:Date.now(),ok:feil.length<STEG.length,feil,ingen:true,manuelt:!!force});stamp()}
