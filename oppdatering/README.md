@@ -6,17 +6,19 @@ GitHub-jobben `.github/workflows/oppdater-tall.yml` kjører hver dag ca. kl. 11.
 |---|---|---|
 | SSB | Kvm-pris, prisindeks, kommuner, husleie | Automatisk |
 | Norges Bank | Styringsrenten | Automatisk |
-| Eiendom Norge | Snittpris, månedsendring, hittil i år, lagt ut | Avslått, krever samtykke |
+| Eiendom Norge | Snittpris, månedsendring, hittil i år, lagt ut | Automatisk |
 
 Næringsindeksen og kommunehistorikken (2002–2024) hentes ikke automatisk.
 
 Feiler en kilde, eller ser tallene urimelige ut, beholdes de gamle og jobben blir rød i Actions.
 
-## Slå på Eiendom Norge
+## Eiendom Norge
 
-[Bruksreglene](https://eiendomnorge.no/boligprisstatistikk/bruksregler) tillater utdrag i media, kundebrev, analyser o.l. med kildehenvisning, men krever skriftlig samtykke for annen viderebruk. Spør post@eiendomnorge.no først.
+Tallene leses fra teksten på [statistikksiden](https://eiendomnorge.no/boligprisstatistikk/). Endrer de oppsettet på siden, blir jobben rød og de gamle tallene står til skriptet er rettet.
 
-Når samtykket er på plass: Settings → Secrets and variables → Actions → Variables → ny variabel `EIENDOM_NORGE` med verdien `ja`.
+[Bruksreglene](https://eiendomnorge.no/boligprisstatistikk/bruksregler) krever kildehenvisning, og skriftlig samtykke for annen viderebruk enn utdrag i media, kundebrev, analyser o.l.
+
+Slå av hentingen ved å sette `EIENDOM_NORGE: nei` i `.github/workflows/oppdater-tall.yml`.
 
 ## Legge inn Eiendom Norge for hånd
 

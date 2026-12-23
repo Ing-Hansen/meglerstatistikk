@@ -1,5 +1,5 @@
 /* Leser månedstallene fra Eiendom Norges statistikkside.
-   AVSLÅTT til det finnes skriftlig samtykke, se README.md. Kaster feil hvis noe er uklart, så gamle tall beholdes. */
+   Slås av og på med EIENDOM_NORGE i .github/workflows/oppdater-tall.yml. Kaster feil hvis noe er uklart, så gamle tall beholdes. */
 const URL_EN='https://eiendomnorge.no/boligprisstatistikk/';
 const MND=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const krev=(m,t)=>{if(!m)throw new Error('Eiendom Norge: fant ikke '+t);return m};
@@ -22,7 +22,7 @@ export function tolk(html){
 
 /* true hvis D fikk nye tall */
 export function brukTall(D,ny){const g=D.marked.en,p=s=>{const [m,a]=s.toLowerCase().split(' ');return nr(m,a)};
- if(p(ny.maned)<=p(g.maned))return false;
+ const d=p(ny.maned)-p(g.maned);if(d<0||d===0&&g.auto)return false;   /* samme måned: bare hvis tallet var lagt inn for hånd */
  if(Math.abs(ny.snittpris/g.snittpris-1)>.15)throw new Error('Eiendom Norge: snittprisen endret seg mer enn 15 %');
  if(!(ny.lagtUt>100&&ny.lagtUt<50000))throw new Error('Eiendom Norge: urimelig antall lagt ut');
  D.marked.en=ny;return true}
