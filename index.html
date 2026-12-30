@@ -543,7 +543,7 @@ nav.top a{flex:none;color:#e8ecf5;text-decoration:none;padding:10px 12px;border-
 </style>
 <section class="band" id="dok"><div class="wrap">
 <div class="dtop"><div><h2 style="margin:0">Mine dokumenter</h2><p class="mut" style="margin:4px 0 0">Én tenkt bolig, alle papirene. Det du skriver ett sted, går videre til neste dokument. <span class="syncTxt"></span></p></div>
-<div class="dtools"><button type="button" class="gbtn" id="dAll">Hele salgsmappen som PDF</button><button type="button" id="dEx">Fyll inn eksempelbolig</button><button type="button" id="dBk">Last ned sikkerhetskopi</button><label class="btn">Hent sikkerhetskopi<input type="file" id="dImp" accept="application/json,.json" hidden></label><button type="button" id="dClr">Tøm alt</button></div></div>
+<div class="dtools"><button type="button" class="gbtn" id="dAll">Hele salgsmappen som PDF</button><button type="button" id="dEx">Fyll inn eksempelbolig</button><button type="button" id="dBk">Last ned sikkerhetskopi</button><label class="btn">Hent sikkerhetskopi<input type="file" id="dImp" accept="application/json,.json" hidden></label><button type="button" id="dClr">Tøm alt</button></div><p class="small mut" id="bkInfo" style="margin:6px 0 0"></p></div>
 <div class="dtabs" id="dTabs" role="tablist" aria-label="Dokumenter"></div>
 <div class="dgrid">
 <form class="dform" id="dForm" autocomplete="off"></form>
@@ -1421,7 +1421,7 @@ $('dEx').onclick=()=>{const t=today();S=merge({profil:{...S.profil,navn:S.profil
  bud:{budgiver:'Kari Nordmann',fdato:'',tlf:'',epost:'',belop:'4350000',sisteVisning:addM(t,1),fristDato:nextWd(addM(t,1)),fristKl:'12:00',bank:'Eksempelbanken',lan:'3900000',ek:'600000',forbehold:'',overt:addM(t,3)},
  kontrakt:{kjopesum:'',dato:addM(t,1),overtakelse:addM(t,3),sted:'Trondheim'},overt:{dato:addM(t,3),kl:'12:00',nokler:'3',stromnr:'',stromstand:'',vann:'',rengjort:'ja',royk:'ja',avvik:''}});
  save();form();render();tabs();msg('Eksempelboligen er fylt inn. Last gjerne opp egne bilder.')};
-$('dBk').onclick=async()=>{try{const dl=await (window.claude?.use?.('downloads')??window.LDL);if(!dl){msg('Nedlasting virker når siden er åpnet i Claude.');return}await dl.save({filename:'Sikkerhetskopi '+(S.bolig.adresse||'uten adresse').replace(/[^\p{L}\p{N} ._-]/gu,'')+'.json',data:JSON.stringify({sak:S,notater:window.STORE.get('mk-notes'),quiz:window.STORE.get('mk-qbest')})});msg('Sikkerhetskopien er lagret – med saksmappe, notater og quizstjerner.')}catch(er){msg(er&&er.code==='declined'?'Lagringen ble avbrutt.':'Klarte ikke å lagre sikkerhetskopien.')}};
+$('dBk').onclick=async()=>{try{const dl=await (window.claude?.use?.('downloads')??window.LDL);if(!dl){msg('Nedlasting virker når siden er åpnet i Claude.');return}await dl.save({filename:'Sikkerhetskopi '+(S.bolig.adresse||'uten adresse').replace(/[^\p{L}\p{N} ._-]/gu,'')+'.json',data:JSON.stringify({sak:S,notater:window.STORE.get('mk-notes'),quiz:window.STORE.get('mk-qbest')})});try{localStorage.setItem('mk-bk',String(Date.now()))}catch(e){}window.bkInfo&&bkInfo();window.dispatchEvent(new Event('mk-bk'));msg('Sikkerhetskopien er lagret – med saksmappe, notater og quizstjerner. Legg gjerne filen i Google Drive, OneDrive eller iCloud.')}catch(er){msg(er&&er.code==='declined'?'Lagringen ble avbrutt.':'Klarte ikke å lagre sikkerhetskopien.')}};
 $('dImp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);S=merge(j&&j.sak?j.sak:j);if(j&&j.notater){window.STORE.set('mk-notes',j.notater);window.dispatchEvent(new CustomEvent('mk-sync',{detail:'mk-notes'}))}if(j&&j.quiz){window.STORE.set('mk-qbest',j.quiz);window.dispatchEvent(new CustomEvent('mk-sync',{detail:'mk-qbest'}))}save();form();render();tabs();msg('Sikkerhetskopien er hentet inn.')}catch(er){msg('Filen kunne ikke leses som en saksmappe.')}e.target.value=''};r.readAsText(f)};
 let clr=false;$('dClr').onclick=()=>{if(!clr){clr=true;$('dClr').textContent='Sikker? Trykk igjen';setTimeout(()=>{clr=false;$('dClr').textContent='Tøm alt'},3500);return}clr=false;$('dClr').textContent='Tøm alt';S=clone(EMPTY);save();form();render();tabs();msg('Alt er tømt.')};
 window.addEventListener('mk-data',()=>{if(tab==='prospekt')form();render()});
@@ -1568,6 +1568,43 @@ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='
 if(ios){b.hidden=false;b.textContent='Legg til på Hjem-skjerm';
  b.onclick=()=>alert('Slik får du Meglerstatistikk som app på iPhone/iPad:\n\n1. Åpne siden i Safari.\n2. Trykk på Del-knappen (firkant med pil opp).\n3. Velg «Legg til på Hjem-skjerm».')}
 })();
+</script>
+<style>
+.bk-note{position:fixed;left:16px;bottom:16px;z-index:21;width:min(360px,calc(100vw - 32px));display:flex;gap:12px;align-items:flex-start;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:4px solid #d4a640;border-radius:14px;padding:14px;box-shadow:0 16px 40px rgb(0 0 0/.25);animation:rise .3s ease}
+.bk-note img{width:48px;height:48px;border-radius:50%;flex:none}
+.bk-note b{display:block;color:var(--gold);font-size:13px}.bk-note p{margin:4px 0 10px;font-size:14.5px}
+.bk-note .b{display:flex;flex-wrap:wrap;gap:8px}.bk-note button{min-height:36px;font-size:13.5px;padding:4px 10px}
+@media print{.bk-note{display:none}}
+</style>
+<script>
+/* ---------- påminnelse om sikkerhetskopi ---------- */
+{
+const DAY=864e5,g=k=>+(localStorage.getItem(k)||0),set=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dt=t=>new Date(t).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'});
+function hasData(){const n=window.STORE.get('mk-notes'),q=window.STORE.get('mk-qbest'),S=window.STORE.get('mk-sak');
+ return !!((n&&Array.isArray(n.list)&&n.list.length)||(q&&Object.keys(q).length)||(S&&((S.bolig&&S.bolig.adresse)||(S.profil&&S.profil.navn)||(S.selger&&S.selger.navn))))}
+window.bkInfo=()=>{const e=document.getElementById('bkInfo');if(!e)return;const t=g('mk-bk');
+ e.textContent=t?`Siste sikkerhetskopi: ${dt(t)}. Ta en ny cirka én gang i måneden.`:'Ingen sikkerhetskopi tatt ennå. Alt du lagrer ligger bare på denne enheten.'};
+bkInfo();
+let box=null;const close=()=>{if(box){box.remove();box=null}};
+function check(){if(box||!hasData())return;const now=Date.now();
+ if(!g('mk-bk0'))set('mk-bk0',now);
+ const last=g('mk-bk')||g('mk-bk0'),snooze=g('mk-bksn');
+ if(now-last<30*DAY||now<snooze)return;
+ const name=(window.BRAND&&window.BRAND.say)||'Kosinus',kos=window.BRAND&&window.BRAND.guide==='kosinus';
+ const days=Math.floor((now-last)/DAY);
+ const txt=g('mk-bk')?`Det er ${days} dager siden forrige sikkerhetskopi. Notatene dine ligger bare på denne enheten – ta en kopi, så er de trygge selv om telefonen forsvinner.`:'Du har ikke tatt sikkerhetskopi ennå. Notatene og saksmappen ligger bare på denne enheten. Ett trykk, så er de trygge.';
+ box=document.createElement('div');box.className='bk-note';box.setAttribute('role','status');
+ box.innerHTML=`${kos?'<img src="bilder/kosinus_av_c.webp" alt="">':''}<div><b>${esc(name)} minner deg på</b><p>${esc(txt)}</p><div class="b"><button type="button" class="gbtn" data-a="ta">Ta sikkerhetskopi nå</button><button type="button" data-a="sn">Om en uke</button></div></div>`;
+ document.body.appendChild(box);
+ box.addEventListener('click',e=>{const a=e.target.closest('button[data-a]');if(!a)return;
+  if(a.dataset.a==='sn'){set('mk-bksn',Date.now()+7*DAY);close();return}
+  close();location.hash='dokumenter';setTimeout(()=>{const b=document.getElementById('dBk');if(b){b.scrollIntoView({block:'center'});b.click()}},400)})}
+window.addEventListener('mk-bk',()=>{close();bkInfo()});
+window.addEventListener('mk-sync',()=>setTimeout(check,500));
+setTimeout(check,4000);
+}
 </script>
 </body>
 </html>

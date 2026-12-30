@@ -1,5 +1,5 @@
-/* Meglerstatistikk – gjør appen tilgjengelig uten nett. Versjon mk-20261223a */
-const V='mk-20261223a';
+/* Meglerstatistikk – gjør appen tilgjengelig uten nett. Versjon mk-20261230a */
+const V='mk-20261230a';
 const FILES=[
  "bilder/kosinus_av_b.webp",
  "bilder/kosinus_av_c.webp",
